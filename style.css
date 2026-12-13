@@ -61,6 +61,10 @@ a:focus-visible,
   border-radius: 6px;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* ==========================================================================
    Dynamic Blurred Gradient Background
    ========================================================================== */
