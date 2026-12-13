@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Lyrics Player</title>
+  <link
+    id="favicon"
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121212'/%3E%3Cpath d='M20 24h24M20 33h18M20 42h12' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Animated Dynamic Gradient Background (2 layers for 1.2s cross-fade) -->
+  <div class="bg-stage" aria-hidden="true">
+    <div id="bg-layer-a" class="bg-layer is-visible">
+      <span class="bg-blob blob-1"></span>
+      <span class="bg-blob blob-2"></span>
+      <span class="bg-blob blob-3"></span>
+      <span class="bg-blob blob-4"></span>
+    </div>
+    <div id="bg-layer-b" class="bg-layer">
+      <span class="bg-blob blob-1"></span>
+      <span class="bg-blob blob-2"></span>
+      <span class="bg-blob blob-3"></span>
+      <span class="bg-blob blob-4"></span>
+    </div>
+    <div class="bg-overlay"></div>
+  </div>
+
+  <!-- Connect with Spotify View -->
+  <section id="login-view" class="login-view" aria-label="Spotify Login">
+    <div class="login-card">
+      <div class="login-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor">
+          <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.623.623 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 1 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.857zm1.224-2.722a.78.78 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 0 1-.452-1.493c3.632-1.102 8.147-.568 11.233 1.33a.78.78 0 0 1 .256 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.542-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.955 1.609z"/>
+        </svg>
+      </div>
+      <h1>Lyrics Player</h1>
+      <p class="login-subtitle">
+        Full-screen synced lyrics and playback controls powered by your Spotify account.
+      </p>
+      <p id="config-warning" class="config-warning" hidden>
+        Set your Spotify <code>CLIENT_ID</code> at the top of <code>app.js</code> before connecting.
+      </p>
+      <button id="login-btn" class="btn-connect" type="button">
+        Connect with Spotify
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Full-Screen Player View -->
+  <main id="player-view" class="player-view" hidden>
+    <!-- Empty State (Shown when no track is playing) -->
+    <section id="empty-state" class="empty-state" hidden aria-live="polite">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/>
+          <circle cx="6" cy="18" r="3"/>
+          <circle cx="18" cy="16" r="3"/>
+        </svg>
+      </div>
+      <h2>Play something on Spotify to see lyrics here</h2>
+      <p id="empty-subtext" class="empty-subtext">
+        Start playback in Spotify on any device, or select “Lyrics Player” in Spotify Connect.
+      </p>
+      <div class="empty-actions">
+        <button id="empty-transfer-btn" class="btn-subtle" type="button" hidden>
+          Use This Browser Player
+        </button>
+        <button id="empty-logout-btn" class="btn-subtle" type="button">
+          Disconnect
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Two-Column Layout -->
+    <div id="player-layout" class="player-layout">
+      <!-- Left Column: Album Art & Controls -->
+      <section class="left-column" aria-label="Now Playing and Controls">
+        <div class="player-stack">
+          <div class="artwork-wrap">
+            <img
+              id="album-art"
+              class="album-art"
+              src=""
+              alt="Album artwork"
+              crossorigin="anonymous"
+            />
+          </div>
+
+          <!-- Track Info & Action Icons -->
+          <div class="track-header">
+            <div class="track-meta">
+              <h1 id="track-title" class="track-title">—</h1>
+              <p id="track-subtitle" class="track-subtitle">—</p>
+            </div>
+            <div class="track-actions">
+              <button
+                id="favorite-btn"
+                class="icon-btn icon-btn-circle"
+                type="button"
+                aria-label="Save to Liked Songs"
+                aria-pressed="false"
+                title="Save to Liked Songs"
+              >
+                <svg class="icon-star-outline" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                  <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5"/>
+                </svg>
+                <svg class="icon-star-filled" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden>
+                  <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5"/>
+                </svg>
+              </button>
+
+              <div class="more-menu-wrap">
+                <button
+                  id="more-btn"
+                  class="icon-btn icon-btn-circle"
+                  type="button"
+                  aria-label="More options"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  title="More options"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <circle cx="5" cy="12" r="2"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <circle cx="19" cy="12" r="2"/>
+                  </svg>
+                </button>
+                <div id="more-menu" class="more-menu" role="menu" hidden>
+                  <div id="device-status" class="more-menu-status">Device: —</div>
+                  <button id="menu-transfer-btn" class="more-menu-item" type="button" role="menuitem" hidden>
+                    Play on This Browser
+                  </button>
+                  <a id="menu-open-spotify" class="more-menu-item" href="#" target="_blank" rel="noopener noreferrer" role="menuitem">
+                    Open in Spotify
+                  </a>
+                  <button id="menu-logout-btn" class="more-menu-item is-danger" type="button" role="menuitem">
+                    Log Out
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-section">
+            <div
+              id="progress-bar"
+              class="slider-track"
+              role="slider"
+              tabindex="0"
+              aria-label="Seek position"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div class="slider-rail">
+                <div id="progress-fill" class="slider-fill"></div>
+              </div>
+              <div id="progress-thumb" class="slider-thumb"></div>
+            </div>
+            <div class="time-row">
+              <span id="time-elapsed">0:00</span>
+              <span id="time-remaining">-0:00</span>
+            </div>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="controls-row">
+            <button
+              id="shuffle-btn"
+              class="icon-btn control-btn control-secondary"
+              type="button"
+              aria-label="Toggle shuffle"
+              aria-pressed="false"
+              title="Shuffle"
+            >
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"/>
+                <line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/>
+                <line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+            </button>
+
+            <button
+              id="prev-btn"
+              class="icon-btn control-btn control-skip"
+              type="button"
+              aria-label="Previous track"
+              title="Previous"
+            >
+              <svg viewBox="0 0 28 20" width="28" height="20" fill="currentColor">
+                <path d="M13.2 2.4a1.2 1.2 0 0 0-1.85-1L1.6 8.1a1.2 1.2 0 0 0 0 1.98l9.75 6.7a1.2 1.2 0 0 0 1.85-1V2.4zm13.2 0a1.2 1.2 0 0 0-1.85-1L14.8 8.1a1.2 1.2 0 0 0 0 1.98l9.75 6.7a1.2 1.2 0 0 0 1.85-1V2.4z"/>
+              </svg>
+            </button>
+
+            <button
+              id="play-pause-btn"
+              class="icon-btn control-btn control-play"
+              type="button"
+              aria-label="Play"
+              title="Play / Pause (Space)"
+            >
+              <svg id="icon-play" viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                <path d="M6.5 4.2a1.4 1.4 0 0 1 2.13-1.2l11.6 7.8a1.4 1.4 0 0 1 0 2.34l-11.6 7.8A1.4 1.4 0 0 1 6.5 19.8V4.2z"/>
+              </svg>
+              <svg id="icon-pause" viewBox="0 0 24 24" width="34" height="34" fill="currentColor" hidden>
+                <rect x="5.5" y="3.5" width="4.5" height="17" rx="1.6"/>
+                <rect x="14" y="3.5" width="4.5" height="17" rx="1.6"/>
+              </svg>
+            </button>
+
+            <button
+              id="next-btn"
+              class="icon-btn control-btn control-skip"
+              type="button"
+              aria-label="Next track"
+              title="Next"
+            >
+              <svg viewBox="0 0 28 20" width="28" height="20" fill="currentColor">
+                <path d="M14.8 2.4a1.2 1.2 0 0 1 1.85-1l9.75 6.7a1.2 1.2 0 0 1 0 1.98l-9.75 6.7a1.2 1.2 0 0 1-1.85-1V2.4zm-13.2 0a1.2 1.2 0 0 1 1.85-1l9.75 6.7a1.2 1.2 0 0 1 0 1.98l-9.75 6.7a1.2 1.2 0 0 1-1.85-1V2.4z"/>
+              </svg>
+            </button>
+
+            <button
+              id="repeat-btn"
+              class="icon-btn control-btn control-secondary"
+              type="button"
+              aria-label="Toggle repeat"
+              aria-pressed="false"
+              title="Repeat"
+            >
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 2 21 6 17 10"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 22 3 18 7 14"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+              <span id="repeat-one-badge" class="repeat-one-badge" hidden>1</span>
+            </button>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="volume-row">
+            <button
+              id="volume-mute-btn"
+              class="icon-btn volume-icon-btn"
+              type="button"
+              aria-label="Mute volume"
+              title="Mute / Unmute"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              </svg>
+            </button>
+
+            <div
+              id="volume-bar"
+              class="slider-track"
+              role="slider"
+              tabindex="0"
+              aria-label="Volume"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+            >
+              <div class="slider-rail">
+                <div id="volume-fill" class="slider-fill"></div>
+              </div>
+              <div id="volume-thumb" class="slider-thumb"></div>
+            </div>
+
+            <button
+              id="volume-max-btn"
+              class="icon-btn volume-icon-btn"
+              type="button"
+              aria-label="Maximum volume"
+              title="Max volume"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Synced Lyrics -->
+      <section id="lyrics-column" class="right-column" aria-label="Song Lyrics">
+        <div id="lyrics-scroll" class="lyrics-scroll" tabindex="0">
+          <div id="lyrics-content" class="lyrics-content"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom-Right Lyrics Toggle Button -->
+    <button
+      id="lyrics-toggle-btn"
+      class="icon-btn lyrics-toggle-btn is-active"
+      type="button"
+      aria-label="Toggle lyrics view"
+      aria-pressed="true"
+      title="Toggle Lyrics (L)"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+        <path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6.2l-3.6 3.1a.6.6 0 0 1-1-.45V18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 5.25a1 1 0 0 0 0 2h9a1 1 0 1 0 0-2h-9zm0 4a1 1 0 0 0 0 2h6a1 1 0 1 0 0-2h-6z"/>
+      </svg>
+    </button>
+  </main>
+
+  <!-- Non-Intrusive Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Spotify Web Playback SDK -->
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
