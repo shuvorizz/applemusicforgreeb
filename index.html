@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,6 +63,50 @@
 
   <!-- Main Full-Screen Player View -->
   <main id="player-view" class="player-view" hidden>
+    <!-- Top-Right Clock/Date Pill & Fullscreen Button -->
+    <div class="top-right-bar">
+      <div id="clock-pill" class="clock-pill" aria-label="Current time and date">
+        <div class="clock-time-group">
+          <svg class="clock-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/>
+            <polyline points="12 6.8 12 12 15.6 13.8"/>
+          </svg>
+          <span id="clock-time" class="clock-time">--:-- --</span>
+        </div>
+        <span class="clock-divider" aria-hidden="true"></span>
+        <div class="clock-date-group">
+          <svg class="clock-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/>
+            <line x1="8" y1="2.5" x2="8" y2="6.2"/>
+            <line x1="16" y1="2.5" x2="16" y2="6.2"/>
+            <line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/>
+            <circle cx="8.5" cy="13.5" r="0.7" fill="currentColor"/>
+            <circle cx="12" cy="13.5" r="0.7" fill="currentColor"/>
+            <circle cx="15.5" cy="13.5" r="0.7" fill="currentColor"/>
+            <circle cx="8.5" cy="16.8" r="0.7" fill="currentColor"/>
+            <circle cx="12" cy="16.8" r="0.7" fill="currentColor"/>
+          </svg>
+          <div class="clock-date-stack">
+            <span id="clock-date" class="clock-date">--- --, ----</span>
+            <span id="clock-day" class="clock-day">---</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="fullscreen-btn"
+        class="icon-btn fullscreen-btn"
+        type="button"
+        aria-label="Enter full screen"
+        title="Full screen"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path class="fs-enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+          <path class="fs-exit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+        </svg>
+      </button>
+    </div>
+
     <!-- Empty State (Shown when no track is playing) -->
     <section id="empty-state" class="empty-state" hidden aria-live="polite">
       <div class="empty-icon" aria-hidden="true">
@@ -115,10 +160,10 @@
                 aria-pressed="false"
                 title="Save to Liked Songs"
               >
-                <svg class="icon-star-outline" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <svg class="icon-star-outline" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
                   <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5"/>
                 </svg>
-                <svg class="icon-star-filled" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden>
+                <svg class="icon-star-filled" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" hidden>
                   <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5"/>
                 </svg>
               </button>
@@ -133,7 +178,7 @@
                   aria-expanded="false"
                   title="More options"
                 >
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
                     <circle cx="5" cy="12" r="2"/>
                     <circle cx="12" cy="12" r="2"/>
                     <circle cx="19" cy="12" r="2"/>
@@ -188,7 +233,7 @@
               aria-pressed="false"
               title="Shuffle"
             >
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="16 3 21 3 21 8"/>
                 <line x1="4" y1="20" x2="21" y2="3"/>
                 <polyline points="21 16 21 21 16 21"/>
@@ -204,7 +249,7 @@
               aria-label="Previous track"
               title="Previous"
             >
-              <svg viewBox="0 0 28 20" width="28" height="20" fill="currentColor">
+              <svg viewBox="0 0 28 20" width="24" height="17" fill="currentColor">
                 <path d="M13.2 2.4a1.2 1.2 0 0 0-1.85-1L1.6 8.1a1.2 1.2 0 0 0 0 1.98l9.75 6.7a1.2 1.2 0 0 0 1.85-1V2.4zm13.2 0a1.2 1.2 0 0 0-1.85-1L14.8 8.1a1.2 1.2 0 0 0 0 1.98l9.75 6.7a1.2 1.2 0 0 0 1.85-1V2.4z"/>
               </svg>
             </button>
@@ -216,10 +261,10 @@
               aria-label="Play"
               title="Play / Pause (Space)"
             >
-              <svg id="icon-play" viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+              <svg id="icon-play" viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
                 <path d="M6.5 4.2a1.4 1.4 0 0 1 2.13-1.2l11.6 7.8a1.4 1.4 0 0 1 0 2.34l-11.6 7.8A1.4 1.4 0 0 1 6.5 19.8V4.2z"/>
               </svg>
-              <svg id="icon-pause" viewBox="0 0 24 24" width="34" height="34" fill="currentColor" hidden>
+              <svg id="icon-pause" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" hidden>
                 <rect x="5.5" y="3.5" width="4.5" height="17" rx="1.6"/>
                 <rect x="14" y="3.5" width="4.5" height="17" rx="1.6"/>
               </svg>
@@ -232,7 +277,7 @@
               aria-label="Next track"
               title="Next"
             >
-              <svg viewBox="0 0 28 20" width="28" height="20" fill="currentColor">
+              <svg viewBox="0 0 28 20" width="24" height="17" fill="currentColor">
                 <path d="M14.8 2.4a1.2 1.2 0 0 1 1.85-1l9.75 6.7a1.2 1.2 0 0 1 0 1.98l-9.75 6.7a1.2 1.2 0 0 1-1.85-1V2.4zm-13.2 0a1.2 1.2 0 0 1 1.85-1l9.75 6.7a1.2 1.2 0 0 1 0 1.98l-9.75 6.7a1.2 1.2 0 0 1-1.85-1V2.4z"/>
               </svg>
             </button>
@@ -245,7 +290,7 @@
               aria-pressed="false"
               title="Repeat"
             >
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="17 2 21 6 17 10"/>
                 <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
                 <polyline points="7 22 3 18 7 14"/>
@@ -309,15 +354,6 @@
       </section>
     </div>
 
-    <!-- Full Screen Button (phones only) -->
-    <button id="fullscreen-btn" class="icon-btn fullscreen-btn" type="button"
-      aria-label="Enter full screen" title="Full screen">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path class="fs-enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
-        <path class="fs-exit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
-      </svg>
-    </button>
-
     <!-- Bottom-Right Lyrics Toggle Button -->
     <button
       id="lyrics-toggle-btn"
@@ -327,7 +363,7 @@
       aria-pressed="true"
       title="Toggle Lyrics (L)"
     >
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
         <path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6.2l-3.6 3.1a.6.6 0 0 1-1-.45V18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2.5 5.25a1 1 0 0 0 0 2h9a1 1 0 1 0 0-2h-9zm0 4a1 1 0 0 0 0 2h6a1 1 0 1 0 0-2h-6z"/>
       </svg>
     </button>
@@ -357,6 +393,40 @@
   <!-- Non-Intrusive Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- Live Clock & Date Updater -->
+  <script>
+    (() => {
+      const timeEl = document.getElementById("clock-time");
+      const dateEl = document.getElementById("clock-date");
+      const dayEl = document.getElementById("clock-day");
+      if (!timeEl || !dateEl || !dayEl) return;
+
+      const timeFmt = new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+      const dateFmt = new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+      const dayFmt = new Intl.DateTimeFormat("en-US", {
+        weekday: "short",
+      });
+
+      const updateClock = () => {
+        const now = new Date();
+        timeEl.textContent = timeFmt.format(now);
+        dateEl.textContent = dateFmt.format(now);
+        dayEl.textContent = dayFmt.format(now);
+      };
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+
   <!-- Spotify Web Playback SDK -->
   <script>window.onSpotifyWebPlaybackSDKReady = () => {};</script>
   <script src="https://sdk.scdn.co/spotify-player.js"></script>
@@ -364,3 +434,4 @@
   <script type="module" src="./firebase.js"></script>
 </body>
 </html>
+```</html>
