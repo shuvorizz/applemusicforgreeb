@@ -1116,19 +1116,51 @@ a:focus-visible,
   :root { --glass-blur: blur(14px) saturate(170%); }
 }
 
-/* Sideways phone: controls on the left, lyrics on the right */
+/* Sideways phone: same layout as the PC version */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  .player-layout { flex-direction: row; align-items: center; gap: 24px; }
-  .left-column { flex: 0 0 42%; width: auto; }
-  .player-stack { width: 100%; min-width: 0; max-width: 340px; }
-  .player-stack::before { display: none; }
-  .artwork-wrap, .player-layout.lyrics-hidden .artwork-wrap {
-    width: min(110px, 30vh);
-    margin: 0 auto 8px;
+  .player-layout {
+    flex-direction: row;
+    align-items: center;
+    gap: 36px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: calc(28px + env(safe-area-inset-left));
   }
-  .volume-row, .player-layout.lyrics-hidden .volume-row { display: none; }
-  .track-header, .progress-section, .controls-row { margin-bottom: 4px; }
-  .control-play { width: 50px; height: 50px; }
-  .right-column { align-self: stretch; height: auto; }
-  .lyrics-scroll { padding: 30vh 56px 40vh 4px; }
+  .left-column { flex: 0 0 auto; width: auto; max-width: none; }
+  .player-stack {
+    width: clamp(190px, calc(100dvh - 196px), 260px);
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+  .player-stack::before { display: block; inset: -10px -14px; border-radius: 24px; }
+  .artwork-wrap, .player-layout.lyrics-hidden .artwork-wrap {
+    width: min(100%, max(90px, calc(100dvh - 196px)));
+    margin: 0 auto 8px;
+    border-radius: 14px;
+  }
+  .track-header { gap: 6px; margin-bottom: 4px; }
+  .track-title { font-size: 14px; }
+  .track-subtitle { font-size: 12px; }
+  .icon-btn-circle { width: 30px; height: 30px; }
+  .slider-track { height: 22px; }
+  .slider-thumb { width: 16px; height: 11px; }
+  .slider-rail, .slider-track.is-dragging .slider-rail { height: 5px; }
+  .progress-section { margin-bottom: 2px; }
+  .time-row { font-size: 10px; margin-top: 0; }
+  .controls-row { margin-bottom: 2px; }
+  .control-secondary { width: 32px; height: 32px; }
+  .control-skip { width: 38px; height: 38px; }
+  .control-play { width: 46px; height: 46px; }
+  .control-skip svg { width: 22px; height: 16px; }
+  .control-play svg { width: 26px; height: 26px; }
+  .volume-row, .player-layout.lyrics-hidden .volume-row {
+    display: flex;
+    margin-top: 0;
+    gap: 8px;
+  }
+  .right-column { flex: 1 1 auto; align-self: stretch; height: auto; }
+  .lyrics-scroll { padding: 28vh 52px 50vh 4px; }
+  .lyrics-content { gap: 14px; }
+  .lyric-line { font-size: clamp(18px, 2.4vw, 23px); }
 }
