@@ -7,12 +7,14 @@ import {
   getFirestore, doc, getDoc, setDoc, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
-// Paste your config from Firebase console → Project settings → Your apps
+// Web config (safe to publish; data is protected by firestore.rules)
 const firebaseConfig = {
-  apiKey: 'PASTE_API_KEY',
-  authDomain: 'PASTE_PROJECT_ID.firebaseapp.com',
-  projectId: 'PASTE_PROJECT_ID',
-  appId: 'PASTE_APP_ID'
+  apiKey: 'AIzaSyAGmeyKdwWu8OsVNbpNM0d7THdUtyAfOJM',
+  authDomain: 'applemusicforgreeb.firebaseapp.com',
+  projectId: 'applemusicforgreeb',
+  storageBucket: 'applemusicforgreeb.firebasestorage.app',
+  messagingSenderId: '215359367928',
+  appId: '1:215359367928:web:df36cac509ddd79618a90d'
 };
 
 const $ = (id) => document.getElementById(id);
