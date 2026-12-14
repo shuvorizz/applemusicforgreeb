@@ -1088,3 +1088,63 @@ init();
   document.addEventListener('fullscreenchange', sync);
   document.addEventListener('webkitfullscreenchange', sync);
 }
+
+/* Clock and date pill */
+{
+  const tick = () => {
+    const now = new Date();
+    const set = (id, options) => {
+      document.getElementById(id).textContent = now.toLocaleString('en-US', options);
+    };
+    set('clock-time', { hour: '2-digit', minute: '2-digit' });
+    set('clock-date', { month: 'short', day: 'numeric', year: 'numeric' });
+    set('clock-day', { weekday: 'short' });
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* Big clock and New Delhi weather on the empty screen */
+{
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+
+  const tick = () => {
+    const now = new Date();
+    set('big-time', now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+    set('big-date', now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
+  };
+
+  // WMO weather code -> [icon, label]
+  const describe = (code, isDay) => {
+    if (code === 0) return isDay ? ['☀️', 'Sunny'] : ['🌙', 'Clear'];
+    if (code <= 2) return [isDay ? '⛅' : '☁️', 'Partly cloudy'];
+    if (code === 3) return ['☁️', 'Cloudy'];
+    if (code === 45 || code === 48) return ['🌫️', 'Fog'];
+    if (code >= 95) return ['⛈️', 'Thunderstorm'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['❄️', 'Snow'];
+    if (code <= 57) return ['🌦️', 'Drizzle'];
+    return ['🌧️', 'Rain'];
+  };
+
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=28.6139&longitude=77.2090' +
+    '&current=temperature_2m,weather_code,is_day';
+
+  const loadWeather = async () => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const { current } = await res.json();
+      const [icon, label] = describe(current.weather_code, current.is_day);
+      set('weather-icon', icon);
+      set('weather-temp', `${Math.round(current.temperature_2m)}°C`);
+      set('weather-text', label);
+    } catch {
+      set('weather-text', 'Weather unavailable');
+    }
+  };
+
+  tick();
+  loadWeather();
+  setInterval(tick, 1000);
+  setInterval(loadWeather, 10 * 60 * 1000);
+}
