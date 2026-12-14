@@ -1108,12 +1108,28 @@ init();
 {
   const set = (id, text) => { document.getElementById(id).textContent = text; };
 
+  // Flip clock: animate only the card whose value changed
+  const clock = document.getElementById('big-time');
+  clock.innerHTML = '<span class="flip-card"></span><span class="flip-card"></span><small></small>';
+  const cards = clock.querySelectorAll('.flip-card');
+  const flip = (values, period) => {
+    values.forEach((value, i) => {
+      const card = cards[i];
+      if (card.textContent === value) return;
+      card.textContent = value;
+      card.classList.remove('is-flipping');
+      void card.offsetWidth; // restart the animation
+      card.classList.add('is-flipping');
+    });
+    clock.querySelector('small').textContent = period;
+  };
+
   const tick = () => {
     const now = new Date();
     const [time, period] = now
-      .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+      .toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
       .split(/\s/);
-    document.getElementById('big-time').innerHTML = `${time}<small>${period}</small>`;
+    flip(time.split(':'), period);
     set('big-date', now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
   };
 
@@ -1150,4 +1166,35 @@ init();
   loadWeather();
   setInterval(tick, 1000);
   setInterval(loadWeather, 10 * 60 * 1000);
+}
+
+/* New Delhi air quality */
+{
+  const url = 'https://air-quality-api.open-meteo.com/v1/air-quality' +
+    '?latitude=28.6139&longitude=77.2090&current=us_aqi,pm2_5';
+  const levels = [
+    [50, 'Good', '#3ddc84'], [100, 'Moderate', '#ffd84a'],
+    [150, 'Unhealthy for sensitive', '#ff9f43'], [200, 'Unhealthy', '#ff5c5c'],
+    [300, 'Very unhealthy', '#b46cff'], [Infinity, 'Hazardous', '#c0395a']
+  ];
+  const box = document.getElementById('aqi');
+  const text = document.getElementById('aqi-text');
+
+  const load = async () => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const { current } = await res.json();
+      if (current.us_aqi == null) throw new Error('No data');
+      const aqi = Math.round(current.us_aqi);
+      const [, label, color] = levels.find(([max]) => aqi <= max);
+      box.style.setProperty('--aqi', color);
+      text.textContent = `AQI ${aqi} · ${label} · PM2.5 ${Math.round(current.pm2_5)}`;
+    } catch {
+      box.style.removeProperty('--aqi');
+      text.textContent = 'AQI unavailable';
+    }
+  };
+  load();
+  setInterval(load, 10 * 60 * 1000);
 }
