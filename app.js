@@ -109,7 +109,6 @@ const dom = {
   moreMenu: document.getElementById('more-menu'),
   deviceStatus: document.getElementById('device-status'),
   menuTransferBtn: document.getElementById('menu-transfer-btn'),
-  menuStudyBtn: document.getElementById('menu-study-btn'),
   menuOpenSpotify: document.getElementById('menu-open-spotify'),
   menuLogoutBtn: document.getElementById('menu-logout-btn'),
 
@@ -651,4 +650,551 @@ async function togglePlayPause() {
       await spotifyFetch(`/me/player/play${query}`, { method: 'PUT' });
       state.lastSyncPerf = performance.now();
       state.isPlaying = true;
-      renderCon
+      renderControls();
+    }
+  } catch (err) {
+    if ((err.status === 404 || err.reason === 'NO_ACTIVE_DEVICE') && state.sdkReady) {
+      await transferPlaybackToBrowser(true);
+      return;
+    }
+    handleControlError(err);
+  }
+}
+
+async function skipNext() {
+  try {
+    if (isUsingSdkDevice()) {
+      await state.sdkPlayer.nextTrack();
+    } else {
+      await spotifyFetch('/me/player/next', { method: 'POST' });
+    }
+    setTimeout(pollPlaybackState, 350);
+  } catch (err) {
+    handleControlError(err);
+  }
+}
+
+// Ignore polls briefly after an action so stale data can't undo it
+const holdPolling = (ms = 900) => { state.holdUntil = Date.now() + ms; };
+
+async function skipPrevious() {
+  try {
+    if (isUsingSdkDevice()) await state.sdkPlayer.previousTrack();
+    else await spotifyFetch('/me/player/previous', { method: 'POST' });
+    setTimeout(pollPlaybackState, 350);
+  } catch (err) { handleControlError(err); }
+}
+
+async function playerPut(path) {
+  holdPolling();
+  try { await spotifyFetch(`/me/player/${path}`, { method: 'PUT' }); }
+  catch (err) { state.holdUntil = 0; handleControlError(err); }
+}
+
+async function toggleShuffle() {
+  state.shuffle = !state.shuffle;
+  renderControls();
+  await playerPut(`shuffle?state=${state.shuffle}`);
+}
+
+async function cycleRepeat() {
+  state.repeat = { off: 'context', context: 'track', track: 'off' }[state.repeat];
+  renderControls();
+  await playerPut(`repeat?state=${state.repeat}`);
+}
+
+async function seekTo(ms) {
+  const position = Math.round(Math.min(Math.max(ms, 0), state.durationMs));
+  state.lastProgressMs = position;
+  state.lastSyncPerf = performance.now();
+  state.manualScrollUntil = 0;
+  holdPolling();
+  if (isUsingSdkDevice()) await state.sdkPlayer.seek(position);
+  else await playerPut(`seek?position_ms=${position}`);
+}
+
+function setVolume(value) {
+  state.volume = Math.round(Math.min(Math.max(value, 0), 100));
+  if (state.volume > 0) state.lastNonZeroVolume = state.volume;
+  renderVolume(state.volume);
+  holdPolling(1200);
+  clearTimeout(state.volumeSendTimer);
+  state.volumeSendTimer = setTimeout(() => {
+    if (isUsingSdkDevice()) state.sdkPlayer.setVolume(state.volume / 100);
+    else playerPut(`volume?volume_percent=${state.volume}`);
+  }, 200);
+}
+
+async function toggleSaved() {
+  if (!state.trackId) return;
+  const id = state.trackId;
+  const next = !state.isSaved;
+  try {
+    await spotifyFetch(`/me/library?uris=spotify:track:${id}`, { method: next ? 'PUT' : 'DELETE' });
+    if (state.trackId === id) renderSaved(next);
+    showToast(next ? 'Added to Liked Songs' : 'Removed from Liked Songs');
+  } catch (err) { handleControlError(err); }
+}
+
+async function checkSaved(id) {
+  try {
+    const result = await spotifyFetch(`/me/library/contains?uris=spotify:track:${id}`);
+    if (state.trackId === id) renderSaved(Boolean(result?.[0]));
+  } catch (err) { console.warn('Saved check failed:', err.message); }
+}
+
+function handleControlError(err) {
+  if (err.status === 429) return;
+  if (err.reason === 'PREMIUM_REQUIRED') showToast('Spotify Premium is required for this control.');
+  else if (err.reason === 'NO_ACTIVE_DEVICE') showToast('No active device. Start playing in Spotify first.');
+  else showToast(err.message || 'Something went wrong.');
+}
+
+/* ===== 6. RENDERING ===== */
+// SVG elements have no .hidden property, so set the attribute
+const show = (el, visible) => el.toggleAttribute('hidden', !visible);
+
+function syncTrackChange(track) {
+  const artists = (track.artists || []).map((a) => a.name).join(', ');
+  // Keyed by name: the SDK and Web API can report different IDs for one song
+  const key = `${track.name}|${artists}|${track.album?.name}`;
+  if (state.track === key) return;
+  state.track = key;
+  state.trackId = track.id;
+
+  dom.trackTitle.textContent = track.name;
+  dom.trackSubtitle.textContent = `${artists} — ${track.album?.name || ''}`;
+  document.title = `${track.name} · ${artists}`;
+  dom.menuOpenSpotify.href = track.external_urls?.spotify || '#';
+
+  const art = [...(track.album?.images || [])].sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url;
+  if (art && art !== state.lastArtworkUrl) {
+    state.lastArtworkUrl = art;
+    dom.albumArt.src = art;
+    dom.favicon.type = 'image/jpeg';
+    dom.favicon.href = art;
+    updateBackground(art);
+  }
+  renderSaved(false);
+  if (track.id) checkSaved(track.id);
+  loadLyrics(key, track);
+}
+
+function renderSaved(saved) {
+  state.isSaved = saved;
+  dom.favoriteBtn.classList.toggle('is-saved', saved);
+  dom.favoriteBtn.setAttribute('aria-pressed', String(saved));
+  show(dom.starOutline, !saved);
+  show(dom.starFilled, saved);
+}
+
+function renderControls() {
+  show(dom.iconPlay, !state.isPlaying);
+  show(dom.iconPause, state.isPlaying);
+  dom.playPauseBtn.setAttribute('aria-label', state.isPlaying ? 'Pause' : 'Play');
+  for (const [btn, on] of [[dom.shuffleBtn, state.shuffle], [dom.repeatBtn, state.repeat !== 'off']]) {
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  }
+  show(dom.repeatOneBadge, state.repeat === 'track');
+}
+
+function renderSlider(bar, fill, thumb, pct) {
+  fill.style.width = `${pct}%`;
+  thumb.style.left = `${pct}%`;
+  bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+}
+
+const renderVolume = (v) => renderSlider(dom.volumeBar, dom.volumeFill, dom.volumeThumb, v);
+
+function updateDeviceMenuUI() {
+  dom.deviceStatus.textContent = `Device: ${state.activeDeviceName || '—'}`;
+  show(dom.menuTransferBtn, state.sdkReady && !isUsingSdkDevice());
+  show(dom.emptyTransferBtn, state.sdkReady);
+}
+
+function renderEmptyState(empty) {
+  show(dom.emptyState, empty);
+  show(dom.playerLayout, !empty);
+  show(dom.lyricsToggleBtn, !empty);
+  if (empty) {
+    state.isPlaying = false;
+    state.activeDeviceId = null;
+    document.title = 'Spotify Lyrics Player';
+    updateDeviceMenuUI();
+  }
+}
+
+function showToast(message) {
+  clearTimeout(state.toastTimer);
+  dom.toast.textContent = message;
+  dom.toast.hidden = false;
+  state.toastTimer = setTimeout(() => { dom.toast.hidden = true; }, 3500);
+}
+
+function updateBackground(url) {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    if (url !== state.lastArtworkUrl) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 2;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, 2, 2);
+    const data = ctx.getImageData(0, 0, 2, 2).data;
+    const nextName = state.activeBgLayer === 'a' ? 'b' : 'a';
+    const next = nextName === 'a' ? dom.bgLayerA : dom.bgLayerB;
+    const prev = nextName === 'a' ? dom.bgLayerB : dom.bgLayerA;
+    for (let i = 0; i < 4; i++) {
+      next.style.setProperty(`--c${i + 1}`, `rgb(${data[i * 4]}, ${data[i * 4 + 1]}, ${data[i * 4 + 2]})`);
+    }
+    next.classList.add('is-visible');
+    prev.classList.remove('is-visible');
+    state.activeBgLayer = nextName;
+  };
+  img.src = url;
+}
+
+/* ===== 7. LYRICS (LRCLIB) ===== */
+async function fetchLyrics(track) {
+  const artist = track.artists?.[0]?.name || '';
+  const seconds = Math.round(track.duration_ms / 1000);
+  const query = new URLSearchParams({ track_name: track.name, artist_name: artist });
+  const exact = await fetch(`https://lrclib.net/api/get?${query}&duration=${seconds}`);
+  let found = exact.ok ? await exact.json() : null;
+  if (!found?.syncedLyrics) {
+    const search = await fetch(`https://lrclib.net/api/search?${query}`);
+    const matches = search.ok ? await search.json() : [];
+    found = matches.find((m) => m.syncedLyrics && Math.abs(m.duration - seconds) <= 3) || found || matches[0];
+  }
+  return found || {};
+}
+
+function parseLrc(text) {
+  const lines = [];
+  for (const raw of text.split('\n')) {
+    const stamps = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const words = raw.replace(/\[[^\]]*\]/g, '').trim();
+    for (const [, m, s] of stamps) {
+      lines.push({ time: (Number(m) * 60 + Number(s)) * 1000, text: words });
+    }
+  }
+  return lines.sort((a, b) => a.time - b.time);
+}
+
+async function loadLyrics(key, track) {
+  renderLyrics('loading');
+  try {
+    if (!state.lyricsCache.has(key)) state.lyricsCache.set(key, await fetchLyrics(track));
+    if (state.track !== key) return; // song changed while loading
+    const data = state.lyricsCache.get(key);
+    if (data.syncedLyrics) renderLyrics('synced', parseLrc(data.syncedLyrics));
+    else if (data.plainLyrics) renderLyrics('plain', data.plainLyrics.split('\n').map((text) => ({ text })));
+    else renderLyrics('none', [], data.instrumental ? 'Instrumental track' : 'No lyrics found for this song');
+  } catch {
+    if (state.track === key) renderLyrics('none', [], 'Couldn’t load lyrics');
+  }
+}
+
+function renderLyrics(mode, lines = [], message = 'Loading lyrics…') {
+  state.lyricsMode = mode;
+  state.lyrics = lines;
+  state.activeLyricIndex = -1;
+  state.manualScrollUntil = 0;
+  dom.lyricsScroll.scrollTop = 0;
+  dom.lyricsContent.replaceChildren();
+  if (!lines.length) {
+    const p = document.createElement('p');
+    p.className = 'lyrics-message';
+    p.textContent = message;
+    dom.lyricsContent.append(p);
+    return;
+  }
+  for (const line of lines) {
+    const el = document.createElement(mode === 'synced' ? 'button' : 'p');
+    el.className = `lyric-line${mode === 'plain' ? ' is-plain' : ''}`;
+    if (line.text || mode === 'plain') el.textContent = line.text || '\u00a0';
+    else el.innerHTML = '<span class="lyric-instrumental"><span class="lyric-dot"></span><span class="lyric-dot"></span><span class="lyric-dot"></span></span>';
+    if (mode === 'synced') el.addEventListener('click', () => seekTo(line.time));
+    dom.lyricsContent.append(el);
+  }
+}
+
+function highlightLyric(progress) {
+  if (state.lyricsMode !== 'synced') return;
+  let index = -1;
+  while (index + 1 < state.lyrics.length && state.lyrics[index + 1].time <= progress + 150) index++;
+  const changed = index !== state.activeLyricIndex;
+  state.activeLyricIndex = index;
+  const lines = dom.lyricsContent.children;
+  if (changed) {
+    [...lines].forEach((el, i) => {
+      const d = Math.abs(i - Math.max(index, 0));
+      el.classList.toggle('is-active', i === index);
+      el.dataset.distance = d > 3 ? 'far' : d;
+    });
+  }
+  // Scroll on a new line, or once a manual scroll pause has expired
+  const resume = state.manualScrollUntil && Date.now() >= state.manualScrollUntil;
+  if ((!changed && !resume) || Date.now() < state.manualScrollUntil || !state.lyricsVisible) return;
+  state.manualScrollUntil = 0;
+  const el = lines[Math.max(index, 0)];
+  const box = dom.lyricsScroll.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  dom.lyricsScroll.scrollTo({
+    top: dom.lyricsScroll.scrollTop + rect.top - box.top - box.height * 0.4 + rect.height / 2,
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+  });
+}
+
+/* ===== 8. PROGRESS LOOP ===== */
+function getInterpolatedProgressMs() {
+  const elapsed = state.isPlaying ? performance.now() - state.lastSyncPerf : 0;
+  return Math.min(state.lastProgressMs + elapsed, state.durationMs);
+}
+
+const formatTime = (ms) => {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+function tick() {
+  if (!dom.playerView.hidden) {
+    const progress = state.isDraggingProgress ? state.dragProgressMs : getInterpolatedProgressMs();
+    const pct = state.durationMs ? (progress / state.durationMs) * 100 : 0;
+    renderSlider(dom.progressBar, dom.progressFill, dom.progressThumb, pct);
+    dom.timeElapsed.textContent = formatTime(progress);
+    dom.timeRemaining.textContent = `-${formatTime(state.durationMs - progress)}`;
+    highlightLyric(getInterpolatedProgressMs());
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ===== 9. EVENTS & INIT ===== */
+function bindSlider(bar, flag, onMove, onEnd) {
+  const ratio = (e) => {
+    const r = bar.getBoundingClientRect();
+    return Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+  };
+  bar.addEventListener('pointerdown', (e) => {
+    bar.setPointerCapture(e.pointerId);
+    state[flag] = true;
+    bar.classList.add('is-dragging');
+    onMove(ratio(e));
+  });
+  bar.addEventListener('pointermove', (e) => { if (state[flag]) onMove(ratio(e)); });
+  const end = () => {
+    if (!state[flag]) return;
+    state[flag] = false;
+    bar.classList.remove('is-dragging');
+    onEnd?.();
+  };
+  bar.addEventListener('pointerup', end);
+  bar.addEventListener('pointercancel', end);
+}
+
+function toggleLyrics() {
+  state.lyricsVisible = !state.lyricsVisible;
+  state.activeLyricIndex = -1;
+  dom.playerLayout.classList.toggle('lyrics-hidden', !state.lyricsVisible);
+  dom.lyricsToggleBtn.classList.toggle('is-active', state.lyricsVisible);
+  dom.lyricsToggleBtn.setAttribute('aria-pressed', String(state.lyricsVisible));
+}
+
+function setMenu(open) {
+  show(dom.moreMenu, open);
+  dom.moreBtn.setAttribute('aria-expanded', String(open));
+}
+
+function bindEvents() {
+  const on = (el, fn) => el.addEventListener('click', fn);
+  on(dom.loginBtn, startSpotifyLogin);
+  on(dom.playPauseBtn, () => { state.sdkPlayer?.activateElement?.(); togglePlayPause(); });
+  on(dom.prevBtn, skipPrevious);
+  on(dom.nextBtn, skipNext);
+  on(dom.shuffleBtn, toggleShuffle);
+  on(dom.repeatBtn, cycleRepeat);
+  on(dom.favoriteBtn, toggleSaved);
+  on(dom.volumeMuteBtn, () => setVolume(state.volume ? 0 : state.lastNonZeroVolume));
+  on(dom.volumeMaxBtn, () => setVolume(100));
+  on(dom.lyricsToggleBtn, toggleLyrics);
+  for (const btn of [dom.menuTransferBtn, dom.emptyTransferBtn]) {
+    on(btn, () => { state.sdkPlayer?.activateElement?.(); setMenu(false); transferPlaybackToBrowser(true); });
+  }
+  for (const btn of [dom.menuLogoutBtn, dom.emptyLogoutBtn]) on(btn, () => { setMenu(false); logout(); });
+  on(dom.moreBtn, () => setMenu(dom.moreMenu.hidden));
+  on(document, (e) => { if (!e.target.closest('.more-menu-wrap')) setMenu(false); });
+
+  bindSlider(dom.progressBar, 'isDraggingProgress',
+    (r) => { state.dragProgressMs = r * state.durationMs; },
+    () => seekTo(state.dragProgressMs));
+  bindSlider(dom.volumeBar, 'isDraggingVolume', (r) => setVolume(r * 100));
+
+  for (const type of ['wheel', 'touchstart', 'touchmove']) {
+    dom.lyricsScroll.addEventListener(type, () => {
+      state.manualScrollUntil = Date.now() + CONFIG.MANUAL_SCROLL_PAUSE_MS;
+    }, { passive: true });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (dom.playerView.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (e.key === 'Escape') setMenu(false);
+    else if (e.code === 'Space' && !e.target.closest('button, a')) { e.preventDefault(); togglePlayPause(); }
+    else if (e.key.toLowerCase() === 'l') toggleLyrics();
+    else if (step && e.target === dom.progressBar) seekTo(getInterpolatedProgressMs() + step * 5000);
+    else if (step && e.target === dom.volumeBar) setVolume(state.volume + step * 5);
+  });
+}
+
+async function init() {
+  bindEvents();
+  renderVolume(state.volume);
+  await handleOAuthCallback();
+  if (!hasStoredSession()) return;
+  dom.loginView.hidden = true;
+  dom.playerView.hidden = false;
+  renderEmptyState(true);
+  startPolling();
+  initWebPlaybackSDK();
+  requestAnimationFrame(tick);
+}
+
+init();
+
+/* Full screen button (shown on phones by CSS) */
+{
+  const btn = document.getElementById('fullscreen-btn');
+  const root = document.documentElement;
+  const current = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+  btn.addEventListener('click', async () => {
+    const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    try {
+      if (current()) await exit.call(document);
+      else if (enter) await enter.call(root);
+      else showToast('Use Share → Add to Home Screen for full screen');
+    } catch {
+      showToast('Full screen isn’t available in this browser');
+    }
+  });
+
+  const sync = () => {
+    const on = Boolean(current());
+    btn.classList.toggle('is-full', on);
+    btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen');
+  };
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+}
+
+/* Clock and date pill */
+{
+  const tick = () => {
+    const now = new Date();
+    const set = (id, options) => {
+      document.getElementById(id).textContent = now.toLocaleString('en-US', options);
+    };
+    set('clock-time', { hour: '2-digit', minute: '2-digit' });
+    set('clock-date', { month: 'short', day: 'numeric', year: 'numeric' });
+    set('clock-day', { weekday: 'short' });
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* Big clock and New Delhi weather on the empty screen */
+{
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+
+  // Flip clock: animate only the card whose value changed
+  const clock = document.getElementById('big-time');
+  clock.innerHTML = '<span class="flip-card"></span><span class="flip-card"></span><small></small>';
+  const cards = clock.querySelectorAll('.flip-card');
+  const flip = (values, period) => {
+    values.forEach((value, i) => {
+      const card = cards[i];
+      if (card.textContent === value) return;
+      card.textContent = value;
+      card.classList.remove('is-flipping');
+      void card.offsetWidth; // restart the animation
+      card.classList.add('is-flipping');
+    });
+    clock.querySelector('small').textContent = period;
+  };
+
+  const tick = () => {
+    const now = new Date();
+    const [time, period] = now
+      .toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+      .split(/\s/);
+    flip(time.split(':'), period);
+    set('big-date', now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
+  };
+
+  // WMO weather code -> [icon, label]
+  const describe = (code, isDay) => {
+    if (code === 0) return isDay ? ['☀️', 'Sunny'] : ['🌙', 'Clear'];
+    if (code <= 2) return [isDay ? '⛅' : '☁️', 'Partly cloudy'];
+    if (code === 3) return ['☁️', 'Cloudy'];
+    if (code === 45 || code === 48) return ['🌫️', 'Fog'];
+    if (code >= 95) return ['⛈️', 'Thunderstorm'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['❄️', 'Snow'];
+    if (code <= 57) return ['🌦️', 'Drizzle'];
+    return ['🌧️', 'Rain'];
+  };
+
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=28.6139&longitude=77.2090' +
+    '&current=temperature_2m,weather_code,is_day';
+
+  const loadWeather = async () => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const { current } = await res.json();
+      const [icon, label] = describe(current.weather_code, current.is_day);
+      set('weather-icon', icon);
+      set('weather-temp', `${Math.round(current.temperature_2m)}°C`);
+      set('weather-text', label);
+    } catch {
+      set('weather-text', 'Weather unavailable');
+    }
+  };
+
+  tick();
+  loadWeather();
+  setInterval(tick, 1000);
+  setInterval(loadWeather, 10 * 60 * 1000);
+}
+
+/* New Delhi air quality */
+{
+  const url = 'https://air-quality-api.open-meteo.com/v1/air-quality' +
+    '?latitude=28.6139&longitude=77.2090&current=us_aqi,pm2_5';
+  const levels = [
+    [50, 'Good', '#3ddc84'], [100, 'Moderate', '#ffd84a'],
+    [150, 'Unhealthy for sensitive', '#ff9f43'], [200, 'Unhealthy', '#ff5c5c'],
+    [300, 'Very unhealthy', '#b46cff'], [Infinity, 'Hazardous', '#c0395a']
+  ];
+  const box = document.getElementById('aqi');
+  const text = document.getElementById('aqi-text');
+
+  const load = async () => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const { current } = await res.json();
+      if (current.us_aqi == null) throw new Error('No data');
+      const aqi = Math.round(current.us_aqi);
+      const [, label, color] = levels.find(([max]) => aqi <= max);
+      box.style.setProperty('--aqi', color);
+      text.textContent = `AQI ${aqi} · ${label} · PM2.5 ${Math.round(current.pm2_5)}`;
+    } catch {
+      box.style.removeProperty('--aqi');
+      text.textContent = 'AQI unavailable';
+    }
+  };
+  load();
+  setInterval(load, 10 * 60 * 1000);
+}
