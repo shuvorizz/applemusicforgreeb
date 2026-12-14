@@ -1248,3 +1248,51 @@ a:focus-visible,
 .empty-subtext { margin-bottom: 0; }
 #empty-transfer-btn:not([hidden]) { display: inline-flex; align-items: center; gap: 10px; }
 .big-time small { margin-left: 0.12em; font-size: 0.24em; }
+
+/* Liquid glass flip clock */
+.big-time {
+  display: flex; align-items: flex-end; justify-content: center; gap: min(2.5vw, 20px);
+  font-size: min(40vh, 26vw); line-height: 1; perspective: 900px;
+  -webkit-text-stroke: 0; filter: none; color: #fff;
+}
+.flip-card {
+  position: relative; min-width: 1.05em; height: 1em; padding: 0 0.08em;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 0.13em; font-size: 1em;
+  background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05) 49%,
+    rgba(255,255,255,0.02) 51%, rgba(255,255,255,0.13));
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+.flip-card::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+  background: rgba(0,0,0,0.38); box-shadow: 0 1px 0 rgba(255,255,255,0.18);
+}
+.flip-card.is-flipping { animation: flip-down 0.55s ease-out; }
+@keyframes flip-down {
+  from { transform: rotateX(-90deg); opacity: 0.3; }
+  to { transform: rotateX(0); opacity: 1; }
+}
+.big-time small { margin: 0; font: 600 max(14px, 0.11em) Inter, sans-serif; opacity: 0.8; }
+
+/* AQI glass chip */
+.aqi {
+  display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 7px 16px;
+  border-radius: 999px; font-size: clamp(13px, 1.8vw, 18px); font-weight: 600;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.16); box-shadow: var(--glass-rim);
+}
+.aqi-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--aqi, #888); box-shadow: 0 0 10px var(--aqi, transparent);
+}
+
+/* Keep flip clock digits inside their cards */
+.flip-card {
+  box-sizing: border-box;
+  font-size: 0.72em;       /* digits smaller than the card */
+  height: 1.38em;
+  min-width: 1.5em;
+  padding: 0 0.12em 0.16em; /* bottom space lifts the digits to the middle */
+  line-height: 1;
+}
