@@ -961,3 +961,109 @@ a:focus-visible,
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Liquid Glass (delete this whole block to restore the old look)
+   ========================================================================== */
+:root {
+  --glass-bg: linear-gradient(135deg, rgba(255,255,255,0.17), rgba(255,255,255,0.04) 42%, rgba(255,255,255,0.03) 68%, rgba(255,255,255,0.11));
+  --glass-blur: blur(26px) saturate(185%) brightness(1.06);
+  --glass-rim:
+    inset 0 1px 1px rgba(255,255,255,0.55),
+    inset 1px 0 1px rgba(255,255,255,0.16),
+    inset 0 -1px 1px rgba(255,255,255,0.22),
+    inset 0 0 22px rgba(255,255,255,0.07);
+  --glass-shadow: 0 18px 50px rgba(0,0,0,0.28);
+  --overlay-dark: rgba(0,0,0,0.2);
+}
+
+/* Glass surfaces. The two big panels are drawn on ::before, so the menu and
+   buttons inside them can still blur what is behind them. */
+.player-stack,
+.right-column { position: relative; isolation: isolate; }
+
+.player-stack::before,
+.right-column::before,
+.login-card,
+.more-menu,
+.toast,
+.control-play,
+.control-skip,
+.icon-btn-circle,
+.btn-subtle,
+.lyrics-toggle-btn {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+
+.player-stack::before,
+.right-column::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.player-stack::before { inset: -18px; border-radius: 34px; }
+.right-column::before { inset: 24px 0; border-radius: 34px; }
+
+.login-card { border-radius: 32px; }
+.more-menu { border-radius: 20px; background-color: rgba(24,26,30,0.6); }
+.more-menu-item { border-radius: 14px; }
+.toast { background-color: rgba(20,22,26,0.5); }
+.artwork-wrap { border-radius: 20px; }
+
+/* Buttons */
+.control-play, .control-skip, .icon-btn-circle, .btn-subtle, .lyrics-toggle-btn {
+  box-shadow: var(--glass-rim), 0 6px 16px rgba(0,0,0,0.22);
+}
+.icon-btn-circle:hover,
+.icon-btn.is-saved,
+.btn-subtle:hover { background-color: rgba(255,255,255,0.18); }
+.control-play:active, .control-skip:active { transform: scale(0.9); }
+.control-secondary.is-active { box-shadow: var(--glass-rim); }
+.lyrics-toggle-btn { border-radius: 50%; width: 44px; height: 44px; }
+.lyrics-toggle-btn.is-active { background: rgba(255,255,255,0.82); }
+.btn-connect {
+  background: rgba(255,255,255,0.86);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -3px 8px rgba(255,255,255,0.6), 0 10px 26px rgba(0,0,0,0.25);
+}
+
+/* Sliders: a recessed channel with a bright liquid fill */
+.slider-rail { height: 7px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.35); }
+.slider-track:hover .slider-rail,
+.slider-track.is-dragging .slider-rail { height: 9px; }
+.slider-thumb {
+  width: 22px;
+  height: 15px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.9);
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,0.12), 0 3px 10px rgba(0,0,0,0.35);
+}
+
+.lyrics-scroll { padding-left: 32px; padding-right: 32px; }
+.lyric-line { text-shadow: 0 2px 14px rgba(0,0,0,0.25); }
+.time-row { color: var(--text-secondary); }
+
+@media (min-width: 800px) {
+  .player-layout { padding-left: 80px; padding-right: 80px; }
+  .player-stack { width: min(400px, 30vw, 52vh); }
+}
+
+@media (max-width: 799px) {
+  .player-stack::before { inset: -8px -10px; border-radius: 26px; }
+  .right-column::before { inset: 0 -8px; border-radius: 26px; }
+  .lyrics-scroll { padding-left: 12px; padding-right: 12px; }
+  .lyrics-toggle-btn { width: 44px; height: 44px; }
+}
+
+/* Solid fallback for people who turn transparency off */
+@media (prefers-reduced-transparency: reduce) {
+  .player-stack::before, .right-column::before, .login-card, .more-menu, .toast {
+    background: #1c1f24;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
