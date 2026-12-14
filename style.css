@@ -766,11 +766,20 @@ a:focus-visible,
   width: 100%;
   height: 100%;
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 5vw, 68px);
+  text-align: center;
+  padding: 24px clamp(20px, 4vw, 56px);
+}
+
+.standby-clock-col {
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  padding: 24px;
+  min-width: 0;
 }
 
 .empty-icon {
@@ -989,11 +998,12 @@ a:focus-visible,
 .control-skip,
 .icon-btn-circle,
 .btn-subtle,
-.lyrics-toggle-btn {
+.lyrics-toggle-btn,
+.study-card {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.12);
   box-shadow: var(--glass-rim), var(--glass-shadow);
 }
 
@@ -1056,13 +1066,12 @@ a:focus-visible,
 
 /* Solid fallback for people who turn transparency off */
 @media (prefers-reduced-transparency: reduce) {
-  .player-stack::before, .login-card, .more-menu, .toast {
+  .player-stack::before, .login-card, .more-menu, .toast, .study-card {
     background: #1c1f24;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
-
 
 /* ==========================================================================
    Phones
@@ -1165,100 +1174,226 @@ a:focus-visible,
   .lyric-line { font-size: clamp(18px, 2.4vw, 23px); }
 }
 
-/* Account button and dialog */
-.account-btn {
-  position: fixed; z-index: 20;
-  top: calc(12px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
-  height: 40px; max-width: 140px; padding: 0 16px;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
-  color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer;
-  background: rgba(255,255,255,0.14); box-shadow: var(--glass-rim);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-}
+/* ==========================================================================
+   Account Dialog (Study Time Sync)
+   ========================================================================== */
 .account-dialog {
-  margin: auto; width: min(340px, 92vw); max-height: 92dvh; overflow-y: auto; padding: 24px;
-  color: #fff; font-family: Inter, sans-serif;
-  border: 1px solid rgba(255,255,255,0.16); border-radius: 26px;
-  background: rgba(28,30,36,0.78); box-shadow: var(--glass-rim), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  margin: auto;
+  width: min(350px, 92vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 24px;
+  color: #fff;
+  font-family: Inter, sans-serif;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 26px;
+  background: rgba(24,26,34,0.82);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
-.account-dialog::backdrop { background: rgba(0,0,0,0.45); }
-.account-dialog h2 { margin: 0 0 14px; font-size: 20px; }
-.account-dialog form, #account-profile:not([hidden]) { display: flex; flex-direction: column; gap: 10px; }
-.account-dialog input, .account-primary, .account-secondary {
-  width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 14px;
-  font: 500 16px Inter, sans-serif; border: 1px solid rgba(255,255,255,0.2);
+.account-dialog::backdrop {
+  background: rgba(0,0,0,0.52);
+  backdrop-filter: blur(6px);
 }
-.account-dialog input { color: #fff; background: rgba(255,255,255,0.08); }
-.account-dialog input[hidden] { display: none; }
-.account-primary { background: #fff; color: #111; cursor: pointer; }
-.account-secondary { background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; }
-.account-link { background: none; border: 0; color: #cfd3da; font: 500 13px Inter, sans-serif; cursor: pointer; }
-.account-close { position: absolute; top: 16px; right: 16px; }
-#account-message { font-size: 13px; color: #ffd48a; }
-@media (pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 500px) {
-  .account-btn { right: calc(64px + env(safe-area-inset-right)); top: calc(11px + env(safe-area-inset-top)); }
+.account-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
 }
+.account-dialog form,
+.study-account-profile:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.study-dialog-sub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+.account-dialog input,
+.account-primary,
+.account-secondary {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font: 500 15px Inter, sans-serif;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.account-dialog input {
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+  user-select: text;
+}
+.account-dialog input::placeholder {
+  color: rgba(255,255,255,0.45);
+}
+.account-primary {
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+  cursor: pointer;
+}
+.account-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.account-secondary {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  cursor: pointer;
+}
+.account-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.study-auth-message {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #ffd48a;
+  background: rgba(255,196,61,0.12);
+  border: 1px solid rgba(255,196,61,0.3);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.study-profile-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.study-profile-box strong { font-size: 15px; }
+.study-profile-box span { font-size: 13px; color: var(--text-secondary); word-break: break-all; }
+.study-profile-box small { font-size: 11px; color: #6ee7b7; margin-top: 2px; }
+.study-profile-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.study-profile-metrics > div {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.study-profile-metrics span { font-size: 11px; color: var(--text-secondary); }
+.study-profile-metrics strong { font-size: 17px; font-variant-numeric: tabular-nums; }
 
-/* Clock and date pill */
+/* ==========================================================================
+   Clock, Date & Study Time Pill (Music Mode)
+   ========================================================================== */
 .clock-pill {
   position: fixed; z-index: 15;
   top: calc(12px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right));
-  display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px;
+  display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px;
   color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap;
   border: 1px solid rgba(255,120,190,0.25); border-radius: 999px;
   background: rgba(255,255,255,0.07);
   box-shadow: var(--glass-rim), 0 0 18px rgba(230,60,150,0.28);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-.clock-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.25); }
+.clock-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.25); flex-shrink: 0; }
 .clock-date { display: flex; flex-direction: column; font-size: 11px; line-height: 1.25; }
 .clock-date small { font-size: 10px; font-weight: 500; opacity: 0.65; }
 
+.clock-study {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 999px;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+.clock-study:hover {
+  opacity: 0.92;
+  transform: scale(1.03);
+}
+.clock-study svg {
+  color: #c084fc;
+  flex-shrink: 0;
+}
+.clock-study-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.clock-study-text small {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.68;
+}
+
 @media (pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 500px) {
   .clock-pill {
-    top: calc(10px + env(safe-area-inset-top)); right: calc(62px + env(safe-area-inset-right));
-    gap: 8px; padding: 0 12px; font-size: 14px;
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(62px + env(safe-area-inset-right));
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 13px;
+    max-width: calc(100vw - 74px);
+    overflow: hidden;
   }
+  .clock-pill > svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .clock-study svg { width: 14px; height: 14px; }
+  .clock-date, .clock-study-text { font-size: 10px; }
+  .clock-date small, .clock-study-text small { font-size: 9px; }
 }
 /* Upright phone: leave room above the album art */
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 599px) {
   .player-layout { padding-top: calc(60px + env(safe-area-inset-top)); }
 }
 
-/* Empty screen: big clock, date, weather */
+/* ==========================================================================
+   Standby Mode: Big Flip Clock, Weather, AQI & Study Time Card
+   ========================================================================== */
 .empty-icon, .empty-state h2, #empty-logout-btn,
 #empty-state:has(#empty-transfer-btn:not([hidden])) .empty-subtext { display: none; }
 #player-view:has(#empty-state:not([hidden])) :is(.clock-pill, .lyrics-toggle-btn) { display: none; }
-.empty-state { padding: 10px; }
-.big-time {
-  font-family: Antonio, 'Arial Narrow', sans-serif; font-weight: 600;
-  font-size: min(48vh, 40vw); line-height: 1.05;
-  color: rgba(190,200,220,0.38);
-  -webkit-text-stroke: 1.5px rgba(235,240,255,0.7);
-  filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35));
-}
-.big-date { margin: 6px 0; font-size: clamp(18px, 3vw, 30px); }
+
+.big-date { margin: 8px 0 4px; font-size: clamp(18px, 2.4vw, 26px); }
 .weather {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
-  gap: 8px; margin: 0; font-size: clamp(15px, 2.2vw, 22px); color: var(--text-secondary);
+  gap: 8px; margin: 0; font-size: clamp(15px, 1.9vw, 20px); color: var(--text-secondary);
 }
-.weather-credit { margin: 4px 0 14px; font-size: 10px; color: inherit; opacity: 0.45; }
+.weather-credit { margin: 4px 0 12px; font-size: 10px; color: inherit; opacity: 0.45; }
 .empty-subtext { margin-bottom: 0; }
 #empty-transfer-btn:not([hidden]) { display: inline-flex; align-items: center; gap: 10px; }
-.big-time small { margin-left: 0.12em; font-size: 0.24em; }
 
 /* Liquid glass flip clock */
 .big-time {
-  display: flex; align-items: flex-end; justify-content: center; gap: min(2.5vw, 20px);
-  font-size: min(40vh, 26vw); line-height: 1; perspective: 900px;
-  -webkit-text-stroke: 0; filter: none; color: #fff;
+  display: flex; align-items: flex-end; justify-content: center; gap: min(2vw, 18px);
+  font-family: Antonio, 'Arial Narrow', sans-serif; font-weight: 600;
+  font-size: min(36vh, 20vw); line-height: 1; perspective: 900px;
+  color: #fff;
 }
 .flip-card {
-  position: relative; min-width: 1.05em; height: 1em; padding: 0 0.08em;
+  position: relative;
+  box-sizing: border-box;
+  font-size: 0.72em;
+  height: 1.38em;
+  min-width: 1.5em;
+  padding: 0 0.12em 0.16em;
+  line-height: 1;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 0.13em; font-size: 1em;
+  border-radius: 0.13em;
   background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05) 49%,
     rgba(255,255,255,0.02) 51%, rgba(255,255,255,0.13));
   border: 1px solid rgba(255,255,255,0.18);
@@ -1278,7 +1413,7 @@ a:focus-visible,
 /* AQI glass chip */
 .aqi {
   display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 7px 16px;
-  border-radius: 999px; font-size: clamp(13px, 1.8vw, 18px); font-weight: 600;
+  border-radius: 999px; font-size: clamp(13px, 1.5vw, 16px); font-weight: 600;
   background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.05));
   border: 1px solid rgba(255,255,255,0.16); box-shadow: var(--glass-rim);
 }
@@ -1287,12 +1422,224 @@ a:focus-visible,
   background: var(--aqi, #888); box-shadow: 0 0 10px var(--aqi, transparent);
 }
 
-/* Keep flip clock digits inside their cards */
-.flip-card {
-  box-sizing: border-box;
-  font-size: 0.72em;       /* digits smaller than the card */
-  height: 1.38em;
-  min-width: 1.5em;
-  padding: 0 0.12em 0.16em; /* bottom space lifts the digits to the middle */
-  line-height: 1;
+/* Standby Study Time Card */
+.study-card {
+  width: min(350px, 34vw);
+  min-width: 260px;
+  padding: 22px 22px 18px;
+  border-radius: 28px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.study-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.study-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.study-card-title svg { color: #c084fc; }
+
+.study-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.08);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.study-status-btn:hover {
+  background: rgba(255,255,255,0.16);
+  color: #fff;
+}
+.study-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+}
+.study-sync-dot.is-synced {
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+.study-card-logged-out {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.study-card-logged-out p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.study-signin-cta {
+  align-self: flex-start;
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.study-card-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.study-hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.study-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.study-today-val {
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.study-goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.study-goal-chip strong { color: #fff; font-weight: 700; }
+
+.study-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.study-progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+}
+.study-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c084fc 0%, #8b5cf6 55%, #60a5fa 100%);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.study-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.study-mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.study-mini-box {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.study-mini-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.study-mini-val {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-card-footer {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  padding-top: 2px;
+}
+
+/* Portrait screens: stack clock above Study Time card */
+@media (max-width: 799px) and (orientation: portrait) {
+  .empty-state {
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .big-time { font-size: min(28vh, 26vw); }
+  .study-card {
+    width: min(360px, 92vw);
+    min-width: 0;
+    padding: 16px 18px;
+    gap: 12px;
+    border-radius: 24px;
+  }
+  .study-today-val { font-size: 28px; }
+}
+
+/* Landscape phones: keep side-by-side compactly */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .empty-state {
+    flex-direction: row;
+    gap: 24px;
+    padding: 12px 24px;
+  }
+  .big-time { font-size: min(36vh, 17vw); }
+  .big-date { font-size: 15px; margin: 4px 0 2px; }
+  .weather { font-size: 13px; }
+  .aqi { font-size: 12px; padding: 5px 12px; margin-top: 6px; }
+  .weather-credit { margin: 2px 0 8px; }
+  .study-card {
+    width: min(265px, 38vw);
+    min-width: 220px;
+    padding: 14px 16px;
+    gap: 10px;
+    border-radius: 22px;
+  }
+  .study-today-val { font-size: 26px; }
+  .study-mini-box { padding: 7px 10px; border-radius: 12px; }
+  .study-mini-val { font-size: 14px; }
+  .study-card-footer { display: none; }
 }
