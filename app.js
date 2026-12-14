@@ -1110,7 +1110,10 @@ init();
 
   const tick = () => {
     const now = new Date();
-    set('big-time', now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+    const [time, period] = now
+      .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+      .split(/\s/);
+    document.getElementById('big-time').innerHTML = `${time}<small>${period}</small>`;
     set('big-date', now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
   };
 
