@@ -1062,3 +1062,73 @@ a:focus-visible,
     backdrop-filter: none;
   }
 }
+
+
+/* ==========================================================================
+   Phones
+   ========================================================================== */
+.fullscreen-btn, .fs-exit { display: none; }
+.fullscreen-btn.is-full .fs-exit { display: inline; }
+.fullscreen-btn.is-full .fs-enter { display: none; }
+
+/* Touch phones only: narrow upright, or short sideways */
+@media (pointer: coarse) and (max-width: 599px),
+       (pointer: coarse) and (max-height: 500px) {
+  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  button, a, .slider-track { touch-action: manipulation; }
+  .slider-track { touch-action: none; height: 32px; }
+  .slider-thumb { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .fullscreen-btn {
+    display: inline-flex;
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    z-index: 15;
+    width: 42px;
+    height: 42px;
+    background: rgba(255,255,255,0.14);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .player-layout {
+    padding:
+      calc(20px + env(safe-area-inset-top))
+      calc(20px + env(safe-area-inset-right))
+      calc(10px + env(safe-area-inset-bottom))
+      calc(20px + env(safe-area-inset-left));
+  }
+  .icon-btn-circle { width: 40px; height: 40px; }
+  .control-secondary { width: 44px; height: 44px; }
+  .control-skip { width: 52px; height: 52px; }
+  .control-play { width: 62px; height: 62px; }
+  .controls-row { padding: 0; }
+  .lyrics-toggle-btn {
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .toast { bottom: calc(70px + env(safe-area-inset-bottom)); width: max-content; }
+
+  /* Lighter blur so phones stay smooth */
+  .bg-blob { filter: blur(60px); }
+  :root { --glass-blur: blur(14px) saturate(170%); }
+}
+
+/* Sideways phone: controls on the left, lyrics on the right */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .player-layout { flex-direction: row; align-items: center; gap: 24px; }
+  .left-column { flex: 0 0 42%; width: auto; }
+  .player-stack { width: 100%; min-width: 0; max-width: 340px; }
+  .player-stack::before { display: none; }
+  .artwork-wrap, .player-layout.lyrics-hidden .artwork-wrap {
+    width: min(110px, 30vh);
+    margin: 0 auto 8px;
+  }
+  .volume-row, .player-layout.lyrics-hidden .volume-row { display: none; }
+  .track-header, .progress-section, .controls-row { margin-bottom: 4px; }
+  .control-play { width: 50px; height: 50px; }
+  .right-column { align-self: stretch; height: auto; }
+  .lyrics-scroll { padding: 30vh 56px 40vh 4px; }
+}

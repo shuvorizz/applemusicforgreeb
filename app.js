@@ -1061,3 +1061,30 @@ async function init() {
 }
 
 init();
+
+/* Full screen button (shown on phones by CSS) */
+{
+  const btn = document.getElementById('fullscreen-btn');
+  const root = document.documentElement;
+  const current = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+  btn.addEventListener('click', async () => {
+    const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    try {
+      if (current()) await exit.call(document);
+      else if (enter) await enter.call(root);
+      else showToast('Use Share → Add to Home Screen for full screen');
+    } catch {
+      showToast('Full screen isn’t available in this browser');
+    }
+  });
+
+  const sync = () => {
+    const on = Boolean(current());
+    btn.classList.toggle('is-full', on);
+    btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Enter full screen');
+  };
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+}
