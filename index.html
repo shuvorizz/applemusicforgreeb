@@ -64,13 +64,27 @@
   <main id="player-view" class="player-view" hidden>
     <!-- Empty State (Shown when no track is playing) -->
     <section id="empty-state" class="empty-state" hidden aria-live="polite">
-      <button id="study-card" class="study-card" type="button">
+      <div class="side-left">
+        <section id="news-card" class="news-card" aria-label="News">
+          <span class="study-label"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v14H6a2 2 0 0 1-2-2V5zM16 9h4v8a2 2 0 0 1-2 2M7 9h6M7 13h6"/></svg> News</span>
+          <div id="news-tabs" class="news-tabs"></div>
+          <div id="news-list" class="news-list" tabindex="0"></div>
+          <small id="news-status"></small>
+        </section>
+        <button id="study-card" class="study-card" type="button">
         <span class="study-label"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1v14c4-1 7-.5 9 1 2-1.5 5-2 9-1V5c-4-1-7-.5-9 1zM12 6v14"/></svg> Study today</span>
         <strong id="study-today">--</strong>
         <span class="study-bar"><span id="study-fill"></span></span>
         <small id="study-goal"></small>
         <small id="study-more"></small>
       </button>
+      </div>
+      <aside class="side-right">
+        <div class="mini-card"><span class="study-label">Humidity</span><strong id="humidity-value">--</strong>
+          <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true"><circle class="g-track" cx="32" cy="32" r="24"/><circle id="humidity-gauge" class="g-fill" cx="32" cy="32" r="24"/></svg></div>
+        <div class="mini-card"><span class="study-label">Real feel</span><strong id="feel-value">--</strong>
+          <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true"><circle class="g-track" cx="32" cy="32" r="24"/><circle id="feel-gauge" class="g-fill" cx="32" cy="32" r="24"/></svg></div>
+      </aside>
       <time id="big-time" class="big-time">--:--</time>
       <p id="big-date" class="big-date"></p>
       <p class="weather">
@@ -382,5 +396,6 @@
   <script src="https://sdk.scdn.co/spotify-player.js"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./study.js"></script>
+  <script type="module" src="./news.js"></script>
 </body>
 </html>

@@ -1146,7 +1146,7 @@ init();
   };
 
   const url = 'https://api.open-meteo.com/v1/forecast?latitude=28.6139&longitude=77.2090' +
-    '&current=temperature_2m,weather_code,is_day';
+    '&current=temperature_2m,weather_code,is_day,relative_humidity_2m,apparent_temperature';
 
   const loadWeather = async () => {
     try {
@@ -1157,6 +1157,16 @@ init();
       set('weather-icon', icon);
       set('weather-temp', `${Math.round(current.temperature_2m)}°C`);
       set('weather-text', label);
+      const gauge = (id, fraction, color) => {
+        const el = document.getElementById(id);
+        el.style.strokeDasharray = `${113.1 * Math.min(1, Math.max(0.03, fraction))} 150.8`;
+        if (color) el.style.stroke = color;
+      };
+      const feel = Math.round(current.apparent_temperature);
+      set('humidity-value', `${Math.round(current.relative_humidity_2m)}%`);
+      gauge('humidity-gauge', current.relative_humidity_2m / 100);
+      set('feel-value', `${feel}°`);
+      gauge('feel-gauge', (feel + 5) / 50, feel < 15 ? '#3aa0ff' : feel < 28 ? '#3ddc84' : feel < 36 ? '#ff9f43' : '#ff5c5c');
     } catch {
       set('weather-text', 'Weather unavailable');
     }
