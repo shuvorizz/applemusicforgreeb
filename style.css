@@ -1386,3 +1386,13 @@ a:focus-visible,
   .side-right .mini-card { flex: 1; }
   .news-card { flex: none; height: 270px; }
 }
+
+/* Fixes: mini cards, gauges, news tabs, spacing */
+.side-left { width: clamp(140px, 19vw, 200px); }
+.mini-card { align-items: flex-start; text-align: left; }
+.mini-card strong { margin-top: 2px; }
+.gauge { width: clamp(50px, 7.500vw, 68px); }
+.g-seg { fill: none; stroke-width: 6; stroke-linecap: round; transform: rotate(135deg); transform-origin: 32px 32px; }
+.needle { transform-origin: 32px 32px; transition: transform 0.8s; transform: rotate(-135deg); }
+.news-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: none; }
+.news-tabs button { flex: none; padding: 3px 8px; font-size: 10.500px; }

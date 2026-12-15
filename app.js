@@ -1106,7 +1106,8 @@ init();
 
 /* Big clock and New Delhi weather on the empty screen */
 {
-  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const set = (id, text) => { const el = document.getElementById(id);
+    if (el) el.textContent = text; };
 
   // Flip clock: animate only the card whose value changed
   const clock = document.getElementById('big-time');
@@ -1159,6 +1160,7 @@ init();
       set('weather-text', label);
       const gauge = (id, fraction, color) => {
         const el = document.getElementById(id);
+        if (!el) return;
         el.style.strokeDasharray = `${113.1 * Math.min(1, Math.max(0.03, fraction))} 150.8`;
         if (color) el.style.stroke = color;
       };
@@ -1166,7 +1168,7 @@ init();
       set('humidity-value', `${Math.round(current.relative_humidity_2m)}%`);
       gauge('humidity-gauge', current.relative_humidity_2m / 100);
       set('feel-value', `${feel}°`);
-      gauge('feel-gauge', (feel + 5) / 50, feel < 15 ? '#3aa0ff' : feel < 28 ? '#3ddc84' : feel < 36 ? '#ff9f43' : '#ff5c5c');
+      document.getElementById('feel-needle').style.transform = `rotate(${-135 + 270 * Math.min(1, Math.max(0, (feel + 5) / 50))}deg)`;
     } catch {
       set('weather-text', 'Weather unavailable');
     }

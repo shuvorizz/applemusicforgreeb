@@ -19,7 +19,7 @@
     href="https://fonts.googleapis.com/css2?family=Antonio:wght@600&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=20261215" />
 </head>
 <body>
   <!-- Animated Dynamic Gradient Background (2 layers for 1.2s cross-fade) -->
@@ -81,9 +81,9 @@
       </div>
       <aside class="side-right">
         <div class="mini-card"><span class="study-label">Humidity</span><strong id="humidity-value">--</strong>
-          <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true"><circle class="g-track" cx="32" cy="32" r="24"/><circle id="humidity-gauge" class="g-fill" cx="32" cy="32" r="24"/></svg></div>
+          <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true"><circle class="g-track" cx="32" cy="32" r="24"/><circle id="humidity-gauge" class="g-fill" cx="32" cy="32" r="24"/><path d="M32 25c-4.500 5.500-6.500 8.500-6.500 11.500a6.500 6.500 0 0 0 13 0c0-3-2-6-6.500-11.500z" fill="#3aa0ff"/></svg></div>
         <div class="mini-card"><span class="study-label">Real feel</span><strong id="feel-value">--</strong>
-          <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true"><circle class="g-track" cx="32" cy="32" r="24"/><circle id="feel-gauge" class="g-fill" cx="32" cy="32" r="24"/></svg></div>
+          <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true"><circle class="g-seg" cx="32" cy="32" r="24" style="stroke:#3aa0ff;stroke-dasharray:62.2 150.8;stroke-dashoffset:-0.0"/><circle class="g-seg" cx="32" cy="32" r="24" style="stroke:#3ddc84;stroke-dasharray:21.5 150.8;stroke-dashoffset:-65.6"/><circle class="g-seg" cx="32" cy="32" r="24" style="stroke:#ff9f43;stroke-dasharray:22.6 150.8;stroke-dashoffset:-90.5"/><g id="feel-needle" class="needle"><line x1="32" y1="32" x2="32" y2="17" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><circle cx="32" cy="32" r="4.500" fill="none" stroke="#fff" stroke-width="2.500"/></svg></div>
       </aside>
       <time id="big-time" class="big-time">--:--</time>
       <p id="big-date" class="big-date"></p>
@@ -394,8 +394,8 @@
   <!-- Spotify Web Playback SDK -->
   <script>window.onSpotifyWebPlaybackSDKReady = () => {};</script>
   <script src="https://sdk.scdn.co/spotify-player.js"></script>
-  <script type="module" src="./app.js"></script>
-  <script type="module" src="./study.js"></script>
-  <script type="module" src="./news.js"></script>
+  <script type="module" src="./app.js?v=20261215"></script>
+  <script type="module" src="./study.js?v=20261215"></script>
+  <script type="module" src="./news.js?v=20261215"></script>
 </body>
 </html>

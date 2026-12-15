@@ -65,12 +65,13 @@ async function load() {
       return !seen.has(key) && seen.add(key);
     })
     .slice(0, 60);
+  const why = results.find((r) => r.status === 'rejected')?.reason?.message || 'no articles in the feeds, check worker code';
   if (fresh.length) {
     items = fresh;
     try { localStorage.setItem('news-cache', JSON.stringify({ at: Date.now(), items })); } catch {}
     status.textContent = '';
   } else {
-    status.textContent = items.length ? 'Offline. Showing saved news' : 'News unavailable right now';
+    status.textContent = items.length ? 'Offline. Showing saved news' : `News unavailable (${why})`;
   }
   render();
 }
