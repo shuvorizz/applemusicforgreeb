@@ -64,6 +64,13 @@
   <main id="player-view" class="player-view" hidden>
     <!-- Empty State (Shown when no track is playing) -->
     <section id="empty-state" class="empty-state" hidden aria-live="polite">
+      <button id="study-card" class="study-card" type="button">
+        <span class="study-label"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1v14c4-1 7-.5 9 1 2-1.5 5-2 9-1V5c-4-1-7-.5-9 1zM12 6v14"/></svg> Study today</span>
+        <strong id="study-today">--</strong>
+        <span class="study-bar"><span id="study-fill"></span></span>
+        <small id="study-goal"></small>
+        <small id="study-more"></small>
+      </button>
       <time id="big-time" class="big-time">--:--</time>
       <p id="big-date" class="big-date"></p>
       <p class="weather">
@@ -327,6 +334,8 @@
       <span class="clock-divider"></span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>
       <span class="clock-date"><span id="clock-date"></span><small id="clock-day"></small></span>
+      <span class="clock-divider"></span>
+      <button id="study-pill" class="study-pill" type="button" aria-label="Study time today"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1v14c4-1 7-.5 9 1 2-1.5 5-2 9-1V5c-4-1-7-.5-9 1zM12 6v14"/></svg><span id="study-pill-time">--</span></button>
     </div>
 
     <!-- Full Screen Button (phones only) -->
@@ -353,6 +362,18 @@
     </button>
   </main>
 
+  <dialog id="study-dialog" class="account-dialog" aria-label="Study Counter sign in">
+    <button id="study-close" class="account-link account-close" type="button" aria-label="Close">✕</button>
+    <h2>Study Counter</h2>
+    <form id="study-form">
+      <input id="study-email" type="email" placeholder="Email" autocomplete="email" required />
+      <input id="study-password" type="password" placeholder="Password" autocomplete="current-password" required />
+      <button class="account-primary" type="submit">Sign in</button>
+    </form>
+    <p id="study-message" role="status"></p>
+    <button id="study-signout" class="account-secondary" type="button" hidden>Sign out</button>
+  </dialog>
+
   <!-- Non-Intrusive Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -360,5 +381,6 @@
   <script>window.onSpotifyWebPlaybackSDKReady = () => {};</script>
   <script src="https://sdk.scdn.co/spotify-player.js"></script>
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./study.js"></script>
 </body>
 </html>
