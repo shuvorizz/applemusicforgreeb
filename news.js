@@ -1,5 +1,5 @@
 // Real news from RSS feeds, fetched through your Cloudflare Worker (see worker.js)
-const WORKER_URL = ''; // e.g. 'https://news-proxy.YOURNAME.workers.dev'
+const WORKER_URL = 'https://gentle-brook-c3f3.humbleshuv.workers.dev';
 
 const google = (category, q) => ({
   category, url: `https://news.google.com/rss/search?q=${q}&hl=en-IN&gl=IN&ceid=IN:en`
